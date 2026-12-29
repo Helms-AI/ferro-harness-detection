@@ -46,3 +46,12 @@
 - **Owns:** Pure-Ferro local AI harness discovery (`src/{model,catalog,discovery,tck,main}.ferro`), `~/.config/harness-detection/` registry reader, live PATH/config scanner, and `ferro-harness-detect` CLI (`status|scan|acp-ready [--json]`).
 - **Excludes:** Strictly zero secret/API-key/token/`.env`/MCP-`env` reads; zero ACP session execution (belongs in `Helms-AI/ferro-acp`).
 - **Verification:** `ferro check --json .`, `ferro test .`, GitFlow `main`/`develop` SemVer lockstep, and `node .rules/sync.mjs --check`.
+
+## Modular Rules Index
+
+For harnesses without native path or topic rule loading (such as Codex), read the relevant file in `.rules/` before working on matching paths or topics:
+
+| Rule | Trigger | Scope / Topic |
+| :--- | :--- | :--- |
+| `.rules/hub/ferro-hub/workflows/cross-repo-handoff.md` | Topic match | Structured template and checklist for handing off upstream or sibling repo work to a dedicated target-repo agent session. |
+| `.rules/hub/ferro-hub/workflows/gitflow-release.md` | Topic match | Step-by-step GitFlow and SemVer release checklist for cutting vX.Y.Z releases across Ferro repositories. |

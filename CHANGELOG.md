@@ -1,0 +1,12 @@
+# Changelog
+
+All notable changes to `ferro-harness-detection` are documented in this file.
+
+## [0.1.0] - 2026-12-28
+
+### Added
+- Canonical `@ferro/harness-discovery@1` data model (`src/model.ferro`) with strict zero-secret boundary (never reads API keys, tokens, `.env`, or MCP `env` values).
+- Built-in 16-harness catalog (`src/catalog.ferro`) with ACP/CLI invocation specs (`opencode acp`, `claude-agent-acp`/`claude -p`, `codex-acp`/`codex exec`, and 13 more).
+- Zero-vtable `HarnessDiscovery` trait and 4 swappable providers (`src/discovery.ferro`): `RegistryFileDiscovery`, `LiveSystemDiscovery`, `CompositeDiscovery`, and `MockDiscovery`.
+- Executable `@ferro/harness-discovery@1` TCK (`src/tck.ferro`) and CLI binary `ferro-harness-detect status|scan|acp-ready [--json]` (`src/main.ferro`).
+- Strict TDD suite (`tests/discovery_tests.ferro`) and macOS CI workflow using Ferro v0.2.0.

@@ -1,0 +1,77 @@
+// Ferro Harness Detection — Executable @ferro/harness-discovery@1 TCK.
+namespace harness;
+
+pub struct HarnessTckCheck {
+    pub name: str,
+    pub passed: bool,
+    pub detail: str,
+}
+
+pub struct HarnessTckReport {
+    pub contract_id: str,
+    pub discovery_id: str,
+    pub ok: bool,
+    pub passed: u64,
+    pub failed: u64,
+    pub checks: Vec<HarnessTckCheck>,
+}
+
+priv fn hd_push_check(mut rep: HarnessTckReport, name: str, ok: bool, detail: str) {
+    if ok { rep.passed = rep.passed + 1u64 } else { rep.failed = rep.failed + 1u64; rep.ok = false }
+    rep.checks.push(HarnessTckCheck { name: name, passed: ok, detail: detail })
+}
+
+pub fn run_harness_discovery_tck<D: HarnessDiscovery>(mut d: D) -> HarnessTckReport {
+    let did: str = d.discovery_id()
+    let rep: HarnessTckReport = HarnessTckReport {
+        contract_id: HARNESS_DISCOVERY_CONTRACT_ID,
+        discovery_id: did,
+        ok: true,
+        passed: 0u64,
+        failed: 0u64,
+        checks: Vec.new(),
+    }
+
+    // 1. Non-empty discovery_id
+    hd_push_check(mut rep, "discovery_id_non_empty", did.len() > 0u64, did)
+
+    // 2. scan() succeeds with schema_version == 1 & >= 16 catalog entries
+    let scan_ok: bool = false
+    let cat_ok: bool = false
+    let count_ok: bool = false
+    match d.scan() {
+        .Ok(snap) => {
+            scan_ok = snap.schema_version == 1u32
+            cat_ok = snap.catalog_count >= 16u64 && snap.harnesses.len() == snap.catalog_count
+            let actual_det: u64 = 0u64
+            let i: u64 = 0u64
+            while i < snap.harnesses.len() {
+                if snap.harnesses[i].detected { actual_det = actual_det + 1u64 }
+                i = i + 1u64
+            }
+            count_ok = actual_det == snap.detected_count
+        },
+        .Err(_) => {},
+    }
+    hd_push_check(mut rep, "scan_schema_v1", scan_ok, "schema_version == 1")
+    hd_push_check(mut rep, "catalog_has_16_entries", cat_ok, "catalog_count >= 16")
+    hd_push_check(mut rep, "detected_count_matches_records", count_ok, "detected_count invariant")
+
+    // 3. Unknown harness id returns None; find_acp_ready only returns detected ACP/CLI records
+    let unknown_none: bool = match d.find_by_id("definitely_nonexistent_harness_xyz") {
+        .None => true,
+        .Some(_) => false,
+    }
+    let ready: Vec<HarnessRecord> = d.find_acp_ready()
+    let ready_valid: bool = true
+    let ri: u64 = 0u64
+    while ri < ready.len() {
+        if !ready[ri].detected || match ready[ri].acp.mode { .None => true, _ => false } {
+            ready_valid = false
+        }
+        ri = ri + 1u64
+    }
+    hd_push_check(mut rep, "lookup_and_acp_ready_invariants", unknown_none && ready_valid, "unknown -> None & acp_ready valid")
+
+    rep
+}

@@ -1,0 +1,137 @@
+// Ferro Harness Detection — Strict TDD Suite (@ferro/harness-discovery@1).
+namespace harness.tests;
+
+priv fn hd_test_ferro_bin() -> str {
+    let b: str = std.sys.Env.var("FERRO_BIN")
+    if b.len() > 0u64 { return b }
+    if std.sys.Fs.exists("/Users/ryan/GitHub/helms-ai/ferro/ferro/target/release/ferro") {
+        return "/Users/ryan/GitHub/helms-ai/ferro/ferro/target/release/ferro"
+    }
+    if std.sys.Fs.exists("/tmp/ferro") { return "/tmp/ferro" }
+    "ferro"
+}
+
+priv fn make_fixture_registry(root: str) {
+    let _ = std.sys.Process.exec_sh("rm -rf '${root}' && mkdir -p '${root}/harnesses' '${root}/fake_home/.claude' '${root}/fake_bin'")
+    let reg_json: str = "{\"schemaVersion\":1,\"platform\":\"darwin\",\"arch\":\"arm64\",\"summary\":{\"catalogCount\":16,\"detectedCount\":3,\"detectedIds\":[\"opencode\",\"claude\",\"codex\"]},\"harnesses\":{\"opencode\":{\"id\":\"opencode\",\"displayName\":\"OpenCode\",\"detected\":true,\"confidence\":\"high\",\"configDir\":\"${root}/fake_home/.opencode\"},\"claude\":{\"id\":\"claude\",\"displayName\":\"Claude Code\",\"detected\":true,\"confidence\":\"high\",\"configDir\":\"${root}/fake_home/.claude\"},\"codex\":{\"id\":\"codex\",\"displayName\":\"Codex CLI\",\"detected\":true,\"confidence\":\"medium\",\"configDir\":\"${root}/fake_home/.codex\"},\"aider\":{\"id\":\"aider\",\"displayName\":\"Aider\",\"detected\":false,\"confidence\":\"none\",\"configDir\":\"${root}/fake_home/.aider\"}}}\n"
+    assert std.sys.Fs.write_str("${root}/registry.json", reg_json)
+    assert std.sys.Fs.write_str("${root}/harnesses/opencode.json", "{\"schemaVersion\":1,\"id\":\"opencode\",\"displayName\":\"OpenCode\",\"vendor\":\"SST\",\"detected\":true,\"confidence\":\"high\",\"binaries\":[{\"name\":\"opencode\",\"path\":\"/opt/homebrew/bin/opencode\"}],\"paths\":{\"configDir\":{\"path\":\"${root}/fake_home/.opencode\",\"exists\":true}}}\n")
+    assert std.sys.Fs.write_str("${root}/harnesses/claude.json", "{\"schemaVersion\":1,\"id\":\"claude\",\"displayName\":\"Claude Code\",\"vendor\":\"Anthropic\",\"detected\":true,\"confidence\":\"high\",\"binaries\":[{\"name\":\"claude\",\"path\":\"/Users/test/.local/bin/claude\"}],\"paths\":{\"configDir\":{\"path\":\"${root}/fake_home/.claude\",\"exists\":true}}}\n")
+    assert std.sys.Fs.write_str("${root}/harnesses/codex.json", "{\"schemaVersion\":1,\"id\":\"codex\",\"displayName\":\"Codex CLI\",\"vendor\":\"OpenAI\",\"detected\":true,\"confidence\":\"medium\",\"binaries\":[{\"name\":\"codex\",\"path\":\"/opt/homebrew/bin/codex\"}],\"paths\":{\"configDir\":{\"path\":\"${root}/fake_home/.codex\",\"exists\":false}}}\n")
+    // Plant secrets inside config dir to assert zero-secret-leak invariant!
+    assert std.sys.Fs.write_str("${root}/fake_home/.claude/.env", "ANTHROPIC_API_KEY=sk-ant-TOP-SECRET-NEVER-READ-9911\n")
+    assert std.sys.Fs.write_str("${root}/fake_home/.claude/mcp.json", "{\"mcpServers\":{\"demo\":{\"env\":{\"TOKEN\":\"ghp_SECRET_NEVER_LEAK_7722\"}}}}\n")
+    assert std.sys.Fs.write_str("${root}/fake_bin/opencode", "#!/bin/sh\necho ok\n")
+}
+
+test "hd_01_tck_across_mock_registry_live_and_composite_providers" {
+    assert ferro_harness_detection_version() == "0.1.0"
+    assert HARNESS_DISCOVERY_CONTRACT_ID == "@ferro/harness-discovery@1"
+
+    let root: str = "/tmp/fhd_tck_01"
+    make_fixture_registry(root)
+
+    let mock_d: MockDiscovery = MockDiscovery.demo()
+    let r_mock: HarnessTckReport = run_harness_discovery_tck(mut mock_d)
+    assert r_mock.contract_id == HARNESS_DISCOVERY_CONTRACT_ID
+    assert r_mock.ok && r_mock.failed == 0u64 && r_mock.passed == 5u64
+
+    let reg_d: RegistryFileDiscovery = RegistryFileDiscovery.new(root)
+    let r_reg: HarnessTckReport = run_harness_discovery_tck(mut reg_d)
+    assert r_reg.ok && r_reg.failed == 0u64 && r_reg.passed == 5u64
+
+    let live_d: LiveSystemDiscovery = LiveSystemDiscovery.with_roots("${root}/fake_home", "${root}/fake_bin", "/tmp/fhd_no_apps")
+    let r_live: HarnessTckReport = run_harness_discovery_tck(mut live_d)
+    assert r_live.ok && r_live.failed == 0u64 && r_live.passed == 5u64
+
+    let comp_d: CompositeDiscovery = CompositeDiscovery.new(
+        RegistryFileDiscovery.new(root),
+        LiveSystemDiscovery.with_roots("${root}/fake_home", "${root}/fake_bin", "/tmp/fhd_no_apps"),
+    )
+    let r_comp: HarnessTckReport = run_harness_discovery_tck(mut comp_d)
+    assert r_comp.ok && r_comp.failed == 0u64 && r_comp.passed == 5u64
+
+    let _ = std.sys.Process.exec_sh("rm -rf '${root}'")
+}
+
+test "hd_02_registry_fixture_parsing_acp_priority_and_zero_secret_invariant" {
+    let root: str = "/tmp/fhd_fix_02"
+    make_fixture_registry(root)
+
+    let reg_d: RegistryFileDiscovery = RegistryFileDiscovery.new(root)
+    let snap: DetectionSnapshot = match reg_d.scan() {
+        .Ok(s) => s,
+        .Err(_) => DetectionSnapshot { schema_version: 0u32, platform: "", catalog_count: 0u64, detected_count: 0u64, harnesses: Vec.new() },
+    }
+    assert snap.schema_version == 1u32
+    assert snap.catalog_count == 16u64
+    assert snap.detected_count == 3u64
+
+    // Exact binary path & vendor enrichment from harnesses/<id>.json
+    let cl_opt: Option<HarnessRecord> = reg_d.find_by_id("claude")
+    let cl_ok: bool = match cl_opt {
+        .Some(r) => r.detected && r.vendor == "Anthropic" && r.binary_path == "/Users/test/.local/bin/claude"
+            && match r.confidence { .High => true, _ => false },
+        .None => false,
+    }
+    assert cl_ok
+
+    // find_acp_ready prioritizes AcpNative (`opencode`) first before CliJson harnesses
+    let ready: Vec<HarnessRecord> = reg_d.find_acp_ready()
+    assert ready.len() >= 3u64
+    assert ready[0u64].id == "opencode"
+    assert match ready[0u64].acp.mode { .AcpNative => true, _ => false }
+    assert ready[0u64].acp.arg1 == "acp"
+
+    // Zero-secret invariant across both RegistryFileDiscovery and LiveSystemDiscovery
+    let live_d: LiveSystemDiscovery = LiveSystemDiscovery.with_roots("${root}/fake_home", "${root}/fake_bin", "/tmp/fhd_no_apps")
+    let lsnap: DetectionSnapshot = match live_d.scan() {
+        .Ok(s) => s,
+        .Err(_) => DetectionSnapshot { schema_version: 0u32, platform: "", catalog_count: 0u64, detected_count: 0u64, harnesses: Vec.new() },
+    }
+    let js1: str = snapshot_to_json(snap)
+    let js2: str = snapshot_to_json(lsnap)
+    assert !js1.contains("sk-ant-TOP-SECRET") && !js1.contains("ghp_SECRET")
+    assert !js2.contains("sk-ant-TOP-SECRET") && !js2.contains("ghp_SECRET")
+
+    // Validate JSON via Node JSON.parse()
+    let tmp_j: str = "/tmp/fhd_02_snap.json"
+    assert std.sys.Fs.write_str(tmp_j, js1)
+    let vrc: i32 = std.sys.Process.exec_sh("node -e \"const fs=require('fs'); const j=JSON.parse(fs.readFileSync('${tmp_j}','utf8')); if(!(j.schema_version===1 && j.contract_id==='@ferro/harness-discovery@1' && j.catalog_count===16 && j.detected_count===3 && Array.isArray(j.harnesses) && j.harnesses.length===16)) process.exit(1);\"")
+    let _ = std.sys.Process.exec_sh("rm -rf '${root}' '${tmp_j}'")
+    assert vrc == 0i32
+}
+
+test "hd_03_live_registry_smoke_and_cli_binary_json" {
+    // 1. Live host ~/.config/harness-detection smoke test when present
+    let home: str = std.sys.Env.var("HOME")
+    if home.len() > 0u64 {
+        let live_reg_dir: str = "${home}/.config/harness-detection"
+        if std.sys.Fs.exists("${live_reg_dir}/registry.json") {
+            let rd: RegistryFileDiscovery = RegistryFileDiscovery.new(live_reg_dir)
+            let snap: DetectionSnapshot = match rd.scan() {
+                .Ok(s) => s,
+                .Err(_) => DetectionSnapshot { schema_version: 0u32, platform: "", catalog_count: 0u64, detected_count: 0u64, harnesses: Vec.new() },
+            }
+            assert snap.schema_version == 1u32
+            assert snap.catalog_count >= 16u64
+            assert snap.detected_count > 0u64
+        }
+    }
+
+    // 2. Build native CLI binary and verify status / scan / acp-ready --json via Node JSON.parse()
+    let fbin: str = hd_test_ferro_bin()
+    let root: str = "/tmp/fhd_cli_03"
+    make_fixture_registry(root)
+    let cli_bin: str = "/tmp/fhd_cli_bin"
+    let brc: i32 = std.sys.Process.exec_sh("'${fbin}' build src -o '${cli_bin}' >/dev/null 2>&1")
+    assert brc == 0i32
+
+    let out_st: str = "/tmp/fhd_cli_st.json"
+    let out_acp: str = "/tmp/fhd_cli_acp.json"
+    assert std.sys.Process.exec_sh("'${cli_bin}' status --registry-dir '${root}' --json > '${out_st}'") == 0i32
+    assert std.sys.Process.exec_sh("'${cli_bin}' acp-ready --registry-dir '${root}' --json > '${out_acp}'") == 0i32
+    let vrc: i32 = std.sys.Process.exec_sh("node -e \"const fs=require('fs'); const s=JSON.parse(fs.readFileSync('${out_st}','utf8')); const a=JSON.parse(fs.readFileSync('${out_acp}','utf8')); if(!(s.schema_version===1 && s.detected_count===3 && s.contract_id==='@ferro/harness-discovery@1')) process.exit(1); if(!(a.schema_version===1 && Array.isArray(a.acp_ready) && a.acp_ready.length>=3 && a.acp_ready[0].id==='opencode')) process.exit(2);\"")
+    let _ = std.sys.Process.exec_sh("rm -rf '${root}' '${cli_bin}' '${out_st}' '${out_acp}'")
+    assert vrc == 0i32
+}

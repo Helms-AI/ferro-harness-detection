@@ -1,0 +1,108 @@
+// Ferro Harness Detection — Native CLI (`ferro-harness-detect status|scan|acp-ready [--json]`).
+namespace harness;
+
+priv fn cli_arg(i: u64) -> str { std.sys.Env.raw_arg(i) }
+
+priv fn print_snapshot_text(snap: DetectionSnapshot) {
+    std.sys.Stdio.write_out("ferro-harness-detect (${snap.platform}): ${snap.detected_count}/${snap.catalog_count} detected\n")
+    let i: u64 = 0u64
+    while i < snap.harnesses.len() {
+        let r: HarnessRecord = snap.harnesses[i]
+        if r.detected {
+            let cs: str = confidence_to_str(r.confidence)
+            let am: str = acp_mode_to_str(r.acp.mode)
+            std.sys.Stdio.write_out("  - ${r.id} (${r.display_name}, ${cs}, acp=${am}) ${r.binary_path}\n")
+        }
+        i = i + 1u64
+    }
+}
+
+pub fn main() -> u8 {
+    let cmd: str = "status"
+    let json_mode: bool = false
+    let reg_dir: str = ""
+
+    let argc: u64 = std.sys.Env.raw_argc()
+    let i: u64 = 1u64
+    while i < argc {
+        let a: str = cli_arg(i)
+        if a == "--version" || a == "-V" {
+            let ver: str = ferro_harness_detection_version()
+            let cid: str = HARNESS_DISCOVERY_CONTRACT_ID
+            std.sys.Stdio.write_out("ferro-harness-detect ${ver} (${cid})\n")
+            return 0u8
+        } else if a == "--help" || a == "-h" {
+            std.sys.Stdio.write_out("Usage: ferro-harness-detect <status|scan|acp-ready> [--json] [--registry-dir <dir>] [--version]\n")
+            return 0u8
+        } else if a == "--json" {
+            json_mode = true
+            i = i + 1u64
+        } else if a == "--registry-dir" && i + 1u64 < argc {
+            reg_dir = cli_arg(i + 1u64)
+            i = i + 2u64
+        } else if a == "status" || a == "scan" || a == "acp-ready" {
+            cmd = a
+            i = i + 1u64
+        } else {
+            i = i + 1u64
+        }
+    }
+
+    let reg: RegistryFileDiscovery = RegistryFileDiscovery.default_home()
+    if reg_dir.len() > 0u64 { reg = RegistryFileDiscovery.new(reg_dir) }
+    let live: LiveSystemDiscovery = LiveSystemDiscovery.system()
+
+    if cmd == "acp-ready" {
+        let ready: Vec<HarnessRecord> = Vec.new()
+        if reg_dir.len() > 0u64 {
+            ready = reg.find_acp_ready()
+        } else {
+            let comp: CompositeDiscovery = CompositeDiscovery.new(reg, live)
+            ready = comp.find_acp_ready()
+        }
+        if json_mode {
+            std.sys.Stdio.write_out(acp_ready_to_json(ready))
+        } else {
+            let k: u64 = 0u64
+            while k < ready.len() {
+                let r: HarnessRecord = ready[k]
+                let am: str = acp_mode_to_str(r.acp.mode)
+                std.sys.Stdio.write_out("${r.id}\t${am}\t${r.acp.bin} ${r.acp.arg1}\n")
+                k = k + 1u64
+            }
+        }
+        return 0u8
+    }
+
+    let snap_res: Result<DetectionSnapshot, str> = Result<DetectionSnapshot, str>.Err("uninitialized")
+    if cmd == "scan" {
+        snap_res = live.scan()
+    } else if reg_dir.len() > 0u64 {
+        snap_res = reg.scan()
+    } else {
+        let comp: CompositeDiscovery = CompositeDiscovery.new(reg, live)
+        snap_res = comp.scan()
+    }
+
+    match snap_res {
+        .Ok(snap) => {
+            if json_mode {
+                std.sys.Stdio.write_out(snapshot_to_json(snap))
+            } else {
+                print_snapshot_text(snap)
+            }
+            0u8
+        },
+        .Err(e) => {
+            if json_mode {
+                let eo: str = "{\"schema_version\":1,\"ok\":false,\"error\":\""
+                hd_push_json_esc(mut eo, e)
+                eo.push("\"}\n")
+                std.sys.Stdio.write_out(eo)
+            } else {
+                std.sys.Stdio.write_err("ferro-harness-detect: ${e}\n")
+            }
+            1u8
+        },
+    }
+}

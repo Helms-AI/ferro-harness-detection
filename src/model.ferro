@@ -1,0 +1,164 @@
+// Ferro Harness Detection — Canonical @ferro/harness-discovery@1 Data Model & JSON Serializer.
+// Zero vtables, zero secret reads (never touches .env, API keys, tokens, or MCP env values).
+namespace harness;
+
+pub fn ferro_harness_detection_version() -> str { "0.1.0" }
+pub const HARNESS_DISCOVERY_CONTRACT_ID: str = ("@ferro/harness-discovery@1")
+
+pub enum ConfidenceLevel {
+    High,
+    Medium,
+    Low,
+    None,
+}
+
+pub enum AcpMode {
+    AcpNative,
+    CliJson,
+    None,
+}
+
+pub struct AcpAdapterSpec {
+    pub mode: AcpMode,
+    pub bin: str,
+    pub arg1: str,
+    pub arg2: str,
+}
+
+pub struct HarnessRecord {
+    pub id: str,
+    pub display_name: str,
+    pub vendor: str,
+    pub detected: bool,
+    pub confidence: ConfidenceLevel,
+    pub binary_path: str,
+    pub config_dir: str,
+    pub acp: AcpAdapterSpec,
+}
+
+pub struct DetectionSnapshot {
+    pub schema_version: u32,
+    pub platform: str,
+    pub catalog_count: u64,
+    pub detected_count: u64,
+    pub harnesses: Vec<HarnessRecord>,
+}
+
+// ---- Pure-Ferro String & RFC 8259 JSON Utilities ----
+
+pub fn hd_str_slice(s: str, lo: u64, hi: u64) -> str {
+    let n: u64 = s.len()
+    let end: u64 = if hi > n { n } else { hi }
+    if lo >= end { return "" }
+    let out: str = ""
+    let i: u64 = lo
+    while i < end {
+        out.push_byte(s.byte(i))
+        i = i + 1u64
+    }
+    out
+}
+
+pub fn hd_push_json_esc(mut out: str, s: str) {
+    let i: u64 = 0u64
+    let n: u64 = s.len()
+    while i < n {
+        let b: u8 = s.byte(i)
+        if b == 34u8 { out.push("\\\"") }
+        else if b == 92u8 { out.push("\\\\") }
+        else if b == 10u8 { out.push("\\n") }
+        else if b == 13u8 { out.push("\\r") }
+        else if b == 9u8 { out.push("\\t") }
+        else if b < 32u8 { out.push(" ") }
+        else { out.push_byte(b) }
+        i = i + 1u64
+    }
+}
+
+pub fn confidence_to_str(c: ConfidenceLevel) -> str {
+    match c {
+        .High => "high",
+        .Medium => "medium",
+        .Low => "low",
+        .None => "none",
+    }
+}
+
+pub fn parse_confidence(s: str) -> ConfidenceLevel {
+    if s == "high" { return ConfidenceLevel.High }
+    if s == "medium" { return ConfidenceLevel.Medium }
+    if s == "low" { return ConfidenceLevel.Low }
+    ConfidenceLevel.None
+}
+
+pub fn acp_mode_to_str(m: AcpMode) -> str {
+    match m {
+        .AcpNative => "acp_native",
+        .CliJson => "cli_json",
+        .None => "none",
+    }
+}
+
+pub fn harness_record_push_json(mut out: str, r: HarnessRecord) {
+    out.push("{\"id\":\"")
+    hd_push_json_esc(mut out, r.id)
+    out.push("\",\"display_name\":\"")
+    hd_push_json_esc(mut out, r.display_name)
+    out.push("\",\"vendor\":\"")
+    hd_push_json_esc(mut out, r.vendor)
+    out.push("\",\"detected\":")
+    out.push(if r.detected { "true" } else { "false" })
+    out.push(",\"confidence\":\"")
+    out.push(confidence_to_str(r.confidence))
+    out.push("\",\"binary_path\":\"")
+    hd_push_json_esc(mut out, r.binary_path)
+    out.push("\",\"config_dir\":\"")
+    hd_push_json_esc(mut out, r.config_dir)
+    out.push("\",\"acp\":{\"mode\":\"")
+    out.push(acp_mode_to_str(r.acp.mode))
+    out.push("\",\"bin\":\"")
+    hd_push_json_esc(mut out, r.acp.bin)
+    out.push("\",\"arg1\":\"")
+    hd_push_json_esc(mut out, r.acp.arg1)
+    out.push("\",\"arg2\":\"")
+    hd_push_json_esc(mut out, r.acp.arg2)
+    out.push("\"}}")
+}
+
+pub fn snapshot_to_json(snap: DetectionSnapshot) -> str {
+    let out: str = "{\"schema_version\":"
+    out.push_u64(snap.schema_version.to_u64())
+    out.push(",\"contract_id\":\"")
+    out.push(HARNESS_DISCOVERY_CONTRACT_ID)
+    out.push("\",\"platform\":\"")
+    hd_push_json_esc(mut out, snap.platform)
+    out.push("\",\"catalog_count\":")
+    out.push_u64(snap.catalog_count)
+    out.push(",\"detected_count\":")
+    out.push_u64(snap.detected_count)
+    out.push(",\"harnesses\":[")
+    let i: u64 = 0u64
+    while i < snap.harnesses.len() {
+        if i > 0u64 { out.push(",") }
+        harness_record_push_json(mut out, snap.harnesses[i])
+        i = i + 1u64
+    }
+    out.push("]}\n")
+    out
+}
+
+pub fn acp_ready_to_json(ready: Vec<HarnessRecord>) -> str {
+    let out: str = "{\"schema_version\":1,\"contract_id\":\""
+    out.push(HARNESS_DISCOVERY_CONTRACT_ID)
+    out.push("\",\"count\":")
+    out.push_u64(ready.len())
+    out.push(",\"acp_ready\":[")
+    let i: u64 = 0u64
+    while i < ready.len() {
+        if i > 0u64 { out.push(",") }
+        harness_record_push_json(mut out, ready[i])
+        i = i + 1u64
+    }
+    out.push("]}\n")
+    out
+}

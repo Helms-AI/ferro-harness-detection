@@ -1,0 +1,60 @@
+// Ferro Harness Detection — Built-In 16-Harness Catalog & ACP/CLI Adapter Descriptors.
+namespace harness;
+
+pub struct CatalogEntry {
+    pub id: str,
+    pub display_name: str,
+    pub vendor: str,
+    pub primary_bin: str,
+    pub alt_bin: str,
+    pub config_rel: str,
+    pub mac_app: str,
+    pub acp: AcpAdapterSpec,
+}
+
+priv fn push_cat(
+    mut xs: Vec<CatalogEntry>,
+    id: str,
+    display_name: str,
+    vendor: str,
+    primary_bin: str,
+    alt_bin: str,
+    config_rel: str,
+    mac_app: str,
+    mode: AcpMode,
+    acp_bin: str,
+    arg1: str,
+    arg2: str,
+) {
+    xs.push(CatalogEntry {
+        id: id,
+        display_name: display_name,
+        vendor: vendor,
+        primary_bin: primary_bin,
+        alt_bin: alt_bin,
+        config_rel: config_rel,
+        mac_app: mac_app,
+        acp: AcpAdapterSpec { mode: mode, bin: acp_bin, arg1: arg1, arg2: arg2 },
+    })
+}
+
+pub fn builtin_harness_catalog() -> Vec<CatalogEntry> {
+    let xs: Vec<CatalogEntry> = Vec.new()
+    push_cat(mut xs, "opencode", "OpenCode", "SST", "opencode", "", ".opencode", "", AcpMode.AcpNative, "opencode", "acp", "")
+    push_cat(mut xs, "claude", "Claude Code", "Anthropic", "claude", "claude-agent-acp", ".claude", "Claude.app", AcpMode.CliJson, "claude", "-p", "--output-format=json")
+    push_cat(mut xs, "codex", "Codex CLI", "OpenAI", "codex", "codex-acp", ".codex", "", AcpMode.CliJson, "codex", "exec", "--json")
+    push_cat(mut xs, "antigravity", "Antigravity", "Google DeepMind", "agy", "antigravity", ".gemini/antigravity", "Antigravity.app", AcpMode.None, "", "", "")
+    push_cat(mut xs, "gemini-cli", "Gemini CLI", "Google", "gemini", "", ".gemini", "", AcpMode.CliJson, "gemini", "-p", "--output-format=json")
+    push_cat(mut xs, "cursor", "Cursor", "Anysphere", "cursor", "cursor-agent", ".cursor", "Cursor.app", AcpMode.None, "", "", "")
+    push_cat(mut xs, "copilot", "GitHub Copilot CLI", "GitHub", "copilot", "github-copilot-cli", ".copilot", "", AcpMode.None, "", "", "")
+    push_cat(mut xs, "windsurf", "Windsurf", "Codeium", "windsurf", "", ".codeium/windsurf", "Windsurf.app", AcpMode.None, "", "", "")
+    push_cat(mut xs, "cline", "Cline", "Cline", "cline", "", ".cline", "", AcpMode.None, "", "", "")
+    push_cat(mut xs, "roo-code", "Roo Code", "Roo", "roo", "", ".roo", "", AcpMode.None, "", "", "")
+    push_cat(mut xs, "aider", "Aider", "Aider", "aider", "", ".aider", "", AcpMode.None, "", "", "")
+    push_cat(mut xs, "continue", "Continue", "Continue", "cn", "", ".continue", "", AcpMode.None, "", "", "")
+    push_cat(mut xs, "goose", "Goose", "Block", "goose", "", ".config/goose", "Goose.app", AcpMode.CliJson, "goose", "run", "--text")
+    push_cat(mut xs, "kiro", "Kiro", "AWS", "kiro", "kiro-cli", ".kiro", "Kiro.app", AcpMode.None, "", "", "")
+    push_cat(mut xs, "amp", "Amp", "Sourcegraph", "amp", "", ".config/amp", "", AcpMode.None, "", "", "")
+    push_cat(mut xs, "zed", "Zed", "Zed Industries", "zed", "", ".config/zed", "Zed.app", AcpMode.None, "", "", "")
+    xs
+}

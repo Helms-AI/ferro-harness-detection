@@ -1,0 +1,477 @@
+// Ferro Harness Detection — Zero-Vtable HarnessDiscovery Trait & 4 Swappable Providers.
+// Providers: RegistryFileDiscovery, LiveSystemDiscovery, CompositeDiscovery, MockDiscovery.
+namespace harness;
+
+pub trait HarnessDiscovery {
+    fn discovery_id(self) -> str
+    fn scan(mut self) -> Result<DetectionSnapshot, str>
+    fn find_by_id(mut self, id: str) -> Option<HarnessRecord>
+    fn find_acp_ready(mut self) -> Vec<HarnessRecord>
+}
+
+// ---- Minimal Zero-Dependency JSON Field Extractors (for registry.json & harnesses/*.json) ----
+
+priv fn hd_skip_ws(s: str, pos: u64, end: u64) -> u64 {
+    let i: u64 = pos
+    while i < end {
+        let b: u8 = s.byte(i)
+        if b == 32u8 || b == 9u8 || b == 10u8 || b == 13u8 { i = i + 1u64 } else { break }
+    }
+    i
+}
+
+priv fn hd_decode_json_str(s: str, qpos: u64, end: u64) -> str {
+    if qpos >= end || s.byte(qpos) != 34u8 { return "" }
+    let out: str = ""
+    let i: u64 = qpos + 1u64
+    while i < end {
+        let b: u8 = s.byte(i)
+        if b == 34u8 { return out }
+        if b == 92u8 && i + 1u64 < end {
+            let nx: u8 = s.byte(i + 1u64)
+            if nx == 110u8 { out.push_byte(10u8) }
+            else if nx == 114u8 { out.push_byte(13u8) }
+            else if nx == 116u8 { out.push_byte(9u8) }
+            else { out.push_byte(nx) }
+            i = i + 2u64
+        } else {
+            out.push_byte(b)
+            i = i + 1u64
+        }
+    }
+    out
+}
+
+priv fn hd_find_sub_from(s: str, needle: str, from: u64, end: u64) -> i64 {
+    let nl: u64 = needle.len()
+    if nl == 0u64 || from + nl > end { return -1i64 }
+    let lim: u64 = end - nl + 1u64
+    let i: u64 = from
+    while i < lim {
+        let ok: bool = true
+        let j: u64 = 0u64
+        while j < nl {
+            if s.byte(i + j) != needle.byte(j) { ok = false; break }
+            j = j + 1u64
+        }
+        if ok { return i.to_i64() }
+        i = i + 1u64
+    }
+    -1i64
+}
+
+priv fn hd_json_str_in(s: str, key: str, lo: u64, hi: u64) -> str {
+    let ndl: str = "\""
+    ndl.push(key)
+    ndl.push("\":")
+    let p: i64 = hd_find_sub_from(s, ndl, lo, hi)
+    if p < 0i64 { return "" }
+    let u: u64 = hd_skip_ws(s, p.to_u64() + ndl.len(), hi)
+    if u < hi && s.byte(u) == 34u8 { return hd_decode_json_str(s, u, hi) }
+    ""
+}
+
+priv fn hd_json_bool_in(s: str, key: str, lo: u64, hi: u64) -> bool {
+    let ndl: str = "\""
+    ndl.push(key)
+    ndl.push("\":")
+    let p: i64 = hd_find_sub_from(s, ndl, lo, hi)
+    if p < 0i64 { return false }
+    let u: u64 = hd_skip_ws(s, p.to_u64() + ndl.len(), hi)
+    u + 4u64 <= hi && s.byte(u) == 116u8 && s.byte(u + 1u64) == 114u8 && s.byte(u + 2u64) == 117u8 && s.byte(u + 3u64) == 101u8
+}
+
+priv fn hd_find_balanced_obj_end(s: str, obj_start: u64, end: u64) -> u64 {
+    if obj_start >= end || s.byte(obj_start) != 123u8 { return obj_start }
+    let depth: u64 = 0u64
+    let i: u64 = obj_start
+    while i < end {
+        let b: u8 = s.byte(i)
+        if b == 34u8 {
+            i = i + 1u64
+            while i < end {
+                let c: u8 = s.byte(i)
+                if c == 92u8 { i = i + 2u64 }
+                else if c == 34u8 { i = i + 1u64; break }
+                else { i = i + 1u64 }
+            }
+        } else if b == 123u8 {
+            depth = depth + 1u64
+            i = i + 1u64
+        } else if b == 125u8 {
+            if depth <= 1u64 { return i + 1u64 }
+            depth = depth - 1u64
+            i = i + 1u64
+        } else {
+            i = i + 1u64
+        }
+    }
+    end
+}
+
+priv fn hd_filter_acp_ready(harnesses: Vec<HarnessRecord>) -> Vec<HarnessRecord> {
+    let out: Vec<HarnessRecord> = Vec.new()
+    // Pass 1: AcpNative first (highest fidelity native ACP servers e.g. `opencode acp`)
+    let i: u64 = 0u64
+    while i < harnesses.len() {
+        let r: HarnessRecord = harnesses[i]
+        if r.detected && match r.acp.mode { .AcpNative => true, _ => false } {
+            out.push(r)
+        }
+        i = i + 1u64
+    }
+    // Pass 2: CliJson harnesses (`claude -p`, `codex exec`, `gemini -p`, `goose run`)
+    let j: u64 = 0u64
+    while j < harnesses.len() {
+        let r: HarnessRecord = harnesses[j]
+        if r.detected && match r.acp.mode { .CliJson => true, _ => false } {
+            out.push(r)
+        }
+        j = j + 1u64
+    }
+    out
+}
+
+priv fn hd_lookup_by_id(harnesses: Vec<HarnessRecord>, id: str) -> Option<HarnessRecord> {
+    let i: u64 = 0u64
+    while i < harnesses.len() {
+        if harnesses[i].id == id { return Option<HarnessRecord>.Some(harnesses[i]) }
+        i = i + 1u64
+    }
+    Option<HarnessRecord>.None
+}
+
+// ---- 1. RegistryFileDiscovery (~/.config/harness-detection/registry.json + harnesses/*.json) ----
+
+pub struct RegistryFileDiscovery {
+    pub registry_dir: str,
+}
+
+pub fn RegistryFileDiscovery.default_home() -> RegistryFileDiscovery {
+    let home: str = std.sys.Env.var("HOME")
+    let dir: str = if home.len() > 0u64 { "${home}/.config/harness-detection" } else { ".config/harness-detection" }
+    RegistryFileDiscovery { registry_dir: dir }
+}
+
+pub fn RegistryFileDiscovery.new(registry_dir: str) -> RegistryFileDiscovery {
+    RegistryFileDiscovery { registry_dir: registry_dir }
+}
+
+impl HarnessDiscovery for RegistryFileDiscovery {
+    fn discovery_id(self) -> str { "registry-file" }
+
+    fn scan(mut self) -> Result<DetectionSnapshot, str> {
+        let reg_path: str = "${self.registry_dir}/registry.json"
+        if !std.sys.Fs.exists(reg_path) {
+            return Result<DetectionSnapshot, str>.Err("harness-detection: registry.json not found")
+        }
+        let reg_txt: str = std.sys.Fs.read_str(reg_path)
+        let rlen: u64 = reg_txt.len()
+        if rlen < 2u64 || reg_txt.trim().byte(0u64) != 123u8 {
+            return Result<DetectionSnapshot, str>.Err("harness-detection: malformed registry.json")
+        }
+        let plat: str = hd_json_str_in(reg_txt, "platform", 0u64, rlen)
+        if plat.len() == 0u64 { plat = "darwin" }
+
+        let cat: Vec<CatalogEntry> = builtin_harness_catalog()
+        let harnesses: Vec<HarnessRecord> = Vec.new()
+        let det_count: u64 = 0u64
+        let i: u64 = 0u64
+        while i < cat.len() {
+            let c: CatalogEntry = cat[i]
+            let det: bool = false
+            let conf: ConfidenceLevel = ConfidenceLevel.None
+            let vendor: str = c.vendor
+            let bpath: str = ""
+            let cdir: str = ""
+
+            let hfile: str = "${self.registry_dir}/harnesses/${c.id}.json"
+            if std.sys.Fs.exists(hfile) {
+                let htxt: str = std.sys.Fs.read_str(hfile)
+                let hlen: u64 = htxt.len()
+                det = hd_json_bool_in(htxt, "detected", 0u64, hlen)
+                conf = parse_confidence(hd_json_str_in(htxt, "confidence", 0u64, hlen))
+                let hv: str = hd_json_str_in(htxt, "vendor", 0u64, hlen)
+                if hv.len() > 0u64 { vendor = hv }
+                let bins_pos: i64 = hd_find_sub_from(htxt, "\"binaries\":", 0u64, hlen)
+                if bins_pos >= 0i64 {
+                    bpath = hd_json_str_in(htxt, "path", bins_pos.to_u64(), hlen)
+                }
+                let cd_pos: i64 = hd_find_sub_from(htxt, "\"configDir\":", 0u64, hlen)
+                if cd_pos >= 0i64 {
+                    cdir = hd_json_str_in(htxt, "path", cd_pos.to_u64(), hlen)
+                }
+            } else {
+                let key_pat: str = "\""
+                key_pat.push(c.id)
+                key_pat.push("\":")
+                let h_pos: i64 = hd_find_sub_from(reg_txt, "\"harnesses\":", 0u64, rlen)
+                let search_lo: u64 = if h_pos >= 0i64 { h_pos.to_u64() } else { 0u64 }
+                let kp: i64 = hd_find_sub_from(reg_txt, key_pat, search_lo, rlen)
+                if kp >= 0i64 {
+                    let obj_p: u64 = hd_skip_ws(reg_txt, kp.to_u64() + key_pat.len(), rlen)
+                    let obj_e: u64 = hd_find_balanced_obj_end(reg_txt, obj_p, rlen)
+                    det = hd_json_bool_in(reg_txt, "detected", obj_p, obj_e)
+                    conf = parse_confidence(hd_json_str_in(reg_txt, "confidence", obj_p, obj_e))
+                    cdir = hd_json_str_in(reg_txt, "configDir", obj_p, obj_e)
+                }
+            }
+
+            if det { det_count = det_count + 1u64 }
+            harnesses.push(HarnessRecord {
+                id: c.id,
+                display_name: c.display_name,
+                vendor: vendor,
+                detected: det,
+                confidence: conf,
+                binary_path: bpath,
+                config_dir: cdir,
+                acp: c.acp,
+            })
+            i = i + 1u64
+        }
+
+        Result<DetectionSnapshot, str>.Ok(DetectionSnapshot {
+            schema_version: 1u32,
+            platform: plat,
+            catalog_count: cat.len(),
+            detected_count: det_count,
+            harnesses: harnesses,
+        })
+    }
+
+    fn find_by_id(mut self, id: str) -> Option<HarnessRecord> {
+        match self.scan() {
+            .Ok(s) => hd_lookup_by_id(s.harnesses, id),
+            .Err(_) => Option<HarnessRecord>.None,
+        }
+    }
+
+    fn find_acp_ready(mut self) -> Vec<HarnessRecord> {
+        match self.scan() {
+            .Ok(s) => hd_filter_acp_ready(s.harnesses),
+            .Err(_) => Vec.new(),
+        }
+    }
+}
+
+// ---- 2. LiveSystemDiscovery (Standalone Pure-Ferro PATH + Config Dir + macOS .app Scanner) ----
+
+pub struct LiveSystemDiscovery {
+    pub home_dir: str,
+    pub path_env: str,
+    pub apps_dir: str,
+}
+
+pub fn LiveSystemDiscovery.system() -> LiveSystemDiscovery {
+    LiveSystemDiscovery {
+        home_dir: std.sys.Env.var("HOME"),
+        path_env: std.sys.Env.var("PATH"),
+        apps_dir: "/Applications",
+    }
+}
+
+pub fn LiveSystemDiscovery.with_roots(home_dir: str, path_env: str, apps_dir: str) -> LiveSystemDiscovery {
+    LiveSystemDiscovery { home_dir: home_dir, path_env: path_env, apps_dir: apps_dir }
+}
+
+priv fn hd_find_in_path(path_env: str, bin_name: str) -> str {
+    if bin_name.len() == 0u64 || path_env.len() == 0u64 { return "" }
+    let dirs: Vec<str> = path_env.split(":")
+    let i: u64 = 0u64
+    while i < dirs.len() {
+        let d: str = dirs[i].trim()
+        if d.len() > 0u64 {
+            let cand: str = "${d}/${bin_name}"
+            if std.sys.Fs.exists(cand) && !std.sys.Fs.is_dir(cand) {
+                return cand
+            }
+        }
+        i = i + 1u64
+    }
+    ""
+}
+
+impl HarnessDiscovery for LiveSystemDiscovery {
+    fn discovery_id(self) -> str { "live-system" }
+
+    fn scan(mut self) -> Result<DetectionSnapshot, str> {
+        let cat: Vec<CatalogEntry> = builtin_harness_catalog()
+        let harnesses: Vec<HarnessRecord> = Vec.new()
+        let det_count: u64 = 0u64
+        let i: u64 = 0u64
+        while i < cat.len() {
+            let c: CatalogEntry = cat[i]
+            let bpath: str = hd_find_in_path(self.path_env, c.primary_bin)
+            if bpath.len() == 0u64 && c.alt_bin.len() > 0u64 {
+                bpath = hd_find_in_path(self.path_env, c.alt_bin)
+            }
+            let cdir: str = if self.home_dir.len() > 0u64 && c.config_rel.len() > 0u64 {
+                "${self.home_dir}/${c.config_rel}"
+            } else { "" }
+            // Security boundary: ONLY checks directory existence, NEVER reads any files inside!
+            let has_cfg: bool = cdir.len() > 0u64 && std.sys.Fs.is_dir(cdir)
+            let has_app: bool = self.apps_dir.len() > 0u64 && c.mac_app.len() > 0u64
+                && std.sys.Fs.exists("${self.apps_dir}/${c.mac_app}")
+
+            let det: bool = bpath.len() > 0u64 || has_cfg || has_app
+            let conf: ConfidenceLevel = if bpath.len() > 0u64 {
+                ConfidenceLevel.High
+            } else if has_app || has_cfg {
+                ConfidenceLevel.Medium
+            } else {
+                ConfidenceLevel.None
+            }
+            if det { det_count = det_count + 1u64 }
+            harnesses.push(HarnessRecord {
+                id: c.id,
+                display_name: c.display_name,
+                vendor: c.vendor,
+                detected: det,
+                confidence: conf,
+                binary_path: bpath,
+                config_dir: if has_cfg { cdir } else { "" },
+                acp: c.acp,
+            })
+            i = i + 1u64
+        }
+
+        Result<DetectionSnapshot, str>.Ok(DetectionSnapshot {
+            schema_version: 1u32,
+            platform: "darwin",
+            catalog_count: cat.len(),
+            detected_count: det_count,
+            harnesses: harnesses,
+        })
+    }
+
+    fn find_by_id(mut self, id: str) -> Option<HarnessRecord> {
+        match self.scan() {
+            .Ok(s) => hd_lookup_by_id(s.harnesses, id),
+            .Err(_) => Option<HarnessRecord>.None,
+        }
+    }
+
+    fn find_acp_ready(mut self) -> Vec<HarnessRecord> {
+        match self.scan() {
+            .Ok(s) => hd_filter_acp_ready(s.harnesses),
+            .Err(_) => Vec.new(),
+        }
+    }
+}
+
+// ---- 3. CompositeDiscovery (GoF Chain of Responsibility: Registry -> Live Enrichment/Fallback) ----
+
+pub struct CompositeDiscovery {
+    pub reg: RegistryFileDiscovery,
+    pub live: LiveSystemDiscovery,
+}
+
+pub fn CompositeDiscovery.system() -> CompositeDiscovery {
+    CompositeDiscovery {
+        reg: RegistryFileDiscovery.default_home(),
+        live: LiveSystemDiscovery.system(),
+    }
+}
+
+pub fn CompositeDiscovery.new(reg: RegistryFileDiscovery, live: LiveSystemDiscovery) -> CompositeDiscovery {
+    CompositeDiscovery { reg: reg, live: live }
+}
+
+impl HarnessDiscovery for CompositeDiscovery {
+    fn discovery_id(self) -> str { "composite" }
+
+    fn scan(mut self) -> Result<DetectionSnapshot, str> {
+        let reg_res: Result<DetectionSnapshot, str> = self.reg.scan()
+        match reg_res {
+            .Err(_) => self.live.scan(),
+            .Ok(rs) => {
+                match self.live.scan() {
+                    .Err(_) => Result<DetectionSnapshot, str>.Ok(rs),
+                    .Ok(ls) => {
+                        let merged: Vec<HarnessRecord> = Vec.new()
+                        let det_count: u64 = 0u64
+                        let i: u64 = 0u64
+                        while i < rs.harnesses.len() {
+                            let r: HarnessRecord = rs.harnesses[i]
+                            if !r.detected && i < ls.harnesses.len() && ls.harnesses[i].detected {
+                                r = ls.harnesses[i]
+                            } else if r.binary_path.len() == 0u64 && i < ls.harnesses.len() && ls.harnesses[i].binary_path.len() > 0u64 {
+                                r.binary_path = ls.harnesses[i].binary_path
+                            }
+                            if r.detected { det_count = det_count + 1u64 }
+                            merged.push(r)
+                            i = i + 1u64
+                        }
+                        Result<DetectionSnapshot, str>.Ok(DetectionSnapshot {
+                            schema_version: 1u32,
+                            platform: rs.platform,
+                            catalog_count: merged.len(),
+                            detected_count: det_count,
+                            harnesses: merged,
+                        })
+                    },
+                }
+            },
+        }
+    }
+
+    fn find_by_id(mut self, id: str) -> Option<HarnessRecord> {
+        match self.scan() {
+            .Ok(s) => hd_lookup_by_id(s.harnesses, id),
+            .Err(_) => Option<HarnessRecord>.None,
+        }
+    }
+
+    fn find_acp_ready(mut self) -> Vec<HarnessRecord> {
+        match self.scan() {
+            .Ok(s) => hd_filter_acp_ready(s.harnesses),
+            .Err(_) => Vec.new(),
+        }
+    }
+}
+
+// ---- 4. MockDiscovery (Deterministic Offline Provider for TDD) ----
+
+pub struct MockDiscovery {
+    pub snapshot: DetectionSnapshot,
+}
+
+pub fn MockDiscovery.demo() -> MockDiscovery {
+    let cat: Vec<CatalogEntry> = builtin_harness_catalog()
+    let hs: Vec<HarnessRecord> = Vec.new()
+    let det_c: u64 = 0u64
+    let i: u64 = 0u64
+    while i < cat.len() {
+        let c: CatalogEntry = cat[i]
+        let is_det: bool = c.id == "opencode" || c.id == "claude" || c.id == "codex"
+        if is_det { det_c = det_c + 1u64 }
+        hs.push(HarnessRecord {
+            id: c.id,
+            display_name: c.display_name,
+            vendor: c.vendor,
+            detected: is_det,
+            confidence: if is_det { ConfidenceLevel.High } else { ConfidenceLevel.None },
+            binary_path: if is_det { "/usr/local/bin/${c.primary_bin}" } else { "" },
+            config_dir: if is_det { "/mock/${c.config_rel}" } else { "" },
+            acp: c.acp,
+        })
+        i = i + 1u64
+    }
+    MockDiscovery {
+        snapshot: DetectionSnapshot {
+            schema_version: 1u32,
+            platform: "darwin",
+            catalog_count: cat.len(),
+            detected_count: det_c,
+            harnesses: hs,
+        },
+    }
+}
+
+impl HarnessDiscovery for MockDiscovery {
+    fn discovery_id(self) -> str { "mock-discovery" }
+    fn scan(mut self) -> Result<DetectionSnapshot, str> { Result<DetectionSnapshot, str>.Ok(self.snapshot) }
+    fn find_by_id(mut self, id: str) -> Option<HarnessRecord> { hd_lookup_by_id(self.snapshot.harnesses, id) }
+    fn find_acp_ready(mut self) -> Vec<HarnessRecord> { hd_filter_acp_ready(self.snapshot.harnesses) }
+}

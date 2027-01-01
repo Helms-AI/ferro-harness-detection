@@ -1,0 +1,34 @@
+[
+  {
+    "title": "Start",
+    "pages": [
+      "install",
+      "first-scan",
+      "commands"
+    ]
+  },
+  {
+    "title": "Read the answer",
+    "pages": [
+      "how-it-decides",
+      "catalogue",
+      "json"
+    ]
+  },
+  {
+    "title": "Use it",
+    "pages": [
+      "run-a-tool",
+      "saved-list",
+      "in-your-app",
+      "own-detector"
+    ]
+  },
+  {
+    "title": "Trust it",
+    "pages": [
+      "privacy",
+      "limits"
+    ]
+  }
+]

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ferro Harness Detection: see which AI coding tools are installed</title>
+    <meta name="application-name" content="Ferro Harness Detection" />
+    <meta name="description" content="Ferro Harness Detection looks for sixteen AI coding tools on your computer, and tells your app which ones it can send a prompt to. It reads no keys and no settings." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" as="image" href="/images/empty.webp" type="image/webp" />
+    <link rel="preload" as="image" href="/images/steel.webp" type="image/webp" />
+    <link rel="preload" as="image" href="/images/hot.webp" type="image/webp" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar">
+      <a class="name" href="#main"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M6 6H58V18H42L38 28H26L22 18H6Z"/><path fill="var(--color-accent)" d="M25 34H39L54 58H10Z"/></svg><span>Ferro <span class="full">Harness </span>Detection</span></a>
+      <nav aria-label="Page"><a href="#clues">How it looks</a><a href="#prompts">Prompts</a><a href="docs/install/">Docs</a></nav>
+    </header>
+    <main id="main">
+      <section class="hero" aria-labelledby="title">
+        <div class="top">
+          <h1 id="title">See which AI tools are installed.</h1>
+          <div class="words">
+            <p>One command checks your computer for sixteen AI coding tools, and tells your app which ones take a prompt.</p>
+            <div class="acts"><a class="button" href="#install">Install</a><button type="button" class="quiet" data-open>Show my own scan</button></div>
+          </div>
+        </div>
+        <div class="board">
+          <ul class="wall" aria-label="Sixteen AI coding tools">
+            <li><button type="button" class="place" data-state="ready" data-id="opencode" aria-pressed="false" style="--c:0;--r:0;--n:0"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">OpenCode</span> <span class="says">found, takes prompts</span></button></li>
+            <li><button type="button" class="place" data-state="ready" data-id="claude" aria-pressed="true" style="--c:1;--r:0;--n:1"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Claude Code</span> <span class="says">found, takes prompts</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="codex" aria-pressed="false" style="--c:2;--r:0;--n:2"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Codex CLI</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="antigravity" aria-pressed="false" style="--c:3;--r:0;--n:3"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Antigravity</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="ready" data-id="gemini-cli" aria-pressed="false" style="--c:0;--r:1;--n:4"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Gemini CLI</span> <span class="says">found, takes prompts</span></button></li>
+            <li><button type="button" class="place" data-state="found" data-id="cursor" aria-pressed="false" style="--c:1;--r:1;--n:5"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Cursor</span> <span class="says">found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="copilot" aria-pressed="false" style="--c:2;--r:1;--n:6"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">GitHub Copilot CLI</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="windsurf" aria-pressed="false" style="--c:3;--r:1;--n:7"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Windsurf</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="cline" aria-pressed="false" style="--c:0;--r:2;--n:8"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Cline</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="roo-code" aria-pressed="false" style="--c:1;--r:2;--n:9"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Roo Code</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="found" data-id="aider" aria-pressed="false" style="--c:2;--r:2;--n:10"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Aider</span> <span class="says">found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="continue" aria-pressed="false" style="--c:3;--r:2;--n:11"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Continue</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="goose" aria-pressed="false" style="--c:0;--r:3;--n:12"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Goose</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="kiro" aria-pressed="false" style="--c:1;--r:3;--n:13"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Kiro</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="amp" aria-pressed="false" style="--c:2;--r:3;--n:14"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Amp</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="found" data-id="zed" aria-pressed="false" style="--c:3;--r:3;--n:15"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Zed</span> <span class="says">found</span></button></li>
+          </ul>
+          <div class="under">
+            <div class="detail" role="status"><h2 class="picked">Claude Code</h2><p class="facts">Found. Its command is at <code>/opt/homebrew/bin/claude</code>. Your app can run <code>claude -p --output-format=json</code>.</p></div>
+            <div class="key"><p class="whose">An example Mac: 6 of 16 found.</p><ul><li><i class="chip hot"></i>Found, takes prompts</li><li><i class="chip steel"></i>Found</li><li><i class="chip empty"></i>Not found</li></ul></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="clues" id="clues" aria-labelledby="clues-title">
+        <div class="words">
+          <h2 id="clues-title">It looks in three places</h2>
+          <dl>
+            <div><dt>A command in your <code>PATH</code></dt><dd>The best clue. The tool is marked <strong>high</strong>, with the full path of the command.</dd></div>
+            <div><dt>A settings folder in your home</dt><dd>Marked <strong>medium</strong>. The folder can outlive the tool, so look before you rely on it.</dd></div>
+            <div><dt>An app in <code>/Applications</code></dt><dd>Also <strong>medium</strong>. Seven of the sixteen have a Mac app to look for.</dd></div>
+          </dl>
+          <p class="alone"><a href="docs/how-it-decides/">How it decides</a></p>
+        </div>
+        <img src="/images/close.avif" width="1664" height="936" alt="A forged steel wrench lies in its milled place in a block of blue steel. The place beside it has the same shape, and is empty." loading="lazy" />
+      </section>
+
+      <section class="privacy" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">It checks that a folder is there. It never looks inside.</h2>
+        <div class="pair">
+          <p>A scan asks your computer one question, again and again: does this path exist? It opens no file, so it can’t see a key, a token or a setting.</p>
+          <p>The one thing it does read is a list of earlier results, if you keep one in <code>~/.config/harness-detection</code>. <a href="docs/privacy/">What it reads, line by line</a></p>
+        </div>
+      </section>
+
+      <section class="prompts" id="prompts" aria-labelledby="prompts-title">
+        <picture><source media="(max-width: 820px)" srcset="/images/band-tall.avif" width="936" height="1664" /><img src="/images/band.avif" width="1664" height="936" alt="Six forged tools hang on a dark wall. One wrench is red-hot, and lights its neighbours." loading="lazy" /></picture>
+        <div class="words">
+          <h2 id="prompts-title">Five tools take a prompt</h2>
+          <p>For these, the scan also gives your app the command to start with.</p>
+          <ul class="runs"><li><code>opencode acp</code></li><li><code>claude -p</code></li><li><code>codex exec</code></li><li><code>gemini -p</code></li><li><code>goose run --text</code></li></ul>
+          <p class="note">Four take the prompt on the command line. <code>opencode acp</code> starts a server for the Agent Client Protocol instead. <a href="docs/run-a-tool/">Run a tool from your app</a></p>
+        </div>
+      </section>
+
+      <section class="ways" data-theme="light" aria-labelledby="ways-title">
+        <div class="head"><h2 id="ways-title">Two ways to ask</h2><p>Both print text for you, or JSON for a program.</p></div>
+        <div class="two">
+          <div><h3><code>ferro-harness-detect scan</code></h3><p>Looks at the computer as it is now. Use this one when you need the truth.</p></div>
+          <div><h3><code>ferro-harness-detect status</code></h3><p>Starts from your saved list, then fills the gaps with a scan. A tool that you removed stays found until the list changes.</p></div>
+        </div>
+        <table>
+          <caption>The same computer, after Codex was removed</caption>
+          <thead><tr><th scope="col">Tool</th><th scope="col">scan</th><th scope="col">status, with an old list</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Claude Code</th><td>high</td><td>high</td></tr>
+            <tr><th scope="row">Codex CLI</th><td>not found</td><td data-wrong>high, from the old list</td></tr>
+            <tr><th scope="row">Cursor</th><td>medium</td><td>medium</td></tr>
+          </tbody>
+        </table>
+        <p class="alone"><a href="docs/saved-list/">Keep a saved list, or don’t</a></p>
+      </section>
+
+      <section class="json" aria-labelledby="json-title">
+        <div class="words">
+          <h2 id="json-title">Made for your app to read</h2>
+          <p>Add <code>--json</code> and every tool comes back in the same shape, found or not. Your app never has to guess which fields are there.</p>
+          <p class="alone"><a href="docs/json/">Every field</a></p>
+          <p class="alone"><a href="docs/in-your-app/">Use the library in a Ferro app</a></p>
+        </div>
+        <pre tabindex="0" aria-label="One tool from a scan, as JSON"><code>{
+  &quot;id&quot;: &quot;claude&quot;,
+  &quot;display_name&quot;: &quot;Claude Code&quot;,
+  &quot;vendor&quot;: &quot;Anthropic&quot;,
+  &quot;detected&quot;: true,
+  &quot;confidence&quot;: &quot;high&quot;,
+  &quot;binary_path&quot;: &quot;/opt/homebrew/bin/claude&quot;,
+  &quot;config_dir&quot;: &quot;/Users/you/.claude&quot;,
+  &quot;acp&quot;: {
+    &quot;mode&quot;: &quot;cli_json&quot;,
+    &quot;bin&quot;: &quot;claude&quot;,
+    &quot;arg1&quot;: &quot;-p&quot;,
+    &quot;arg2&quot;: &quot;--output-format=json&quot;
+  }
+}</code></pre>
+      </section>
+
+      <section id="install" class="end" aria-labelledby="install-title">
+        <h2 id="install-title">Look at your own wall</h2>
+        <p>For a Mac with Apple silicon. It installs one 51 KB program, then runs it. <a href="docs/install/#build-it-yourself">Build it yourself</a></p>
+        <div class="code line"><pre tabindex="0"><code>mkdir -p ~/.local/bin &amp;&amp; curl -fsSL https://raw.githubusercontent.com/Helms-AI/ferro-marketplace/v0.141.0/plugins/ferro-harness-detection/runtime/ferro-harness-detect-macos-arm64 -o ~/.local/bin/ferro-harness-detect &amp;&amp; chmod +x ~/.local/bin/ferro-harness-detect &amp;&amp; ~/.local/bin/ferro-harness-detect</code></pre><button type="button" data-copy>Copy</button></div>
+        <nav class="next" aria-label="Documentation">
+          <a href="docs/first-scan/"><strong>Your first scan</strong>Read the answer line by line.</a>
+          <a href="docs/catalogue/"><strong>All sixteen tools</strong>The commands and folders it looks for.</a>
+          <a href="docs/run-a-tool/"><strong>Run a tool</strong>From a scan to an answer, in one script.</a>
+          <a href="docs/limits/"><strong>Known limits</strong>What a “found” doesn’t prove.</a>
+        </nav>
+      </section>
+    </main>
+    <dialog class="own" aria-labelledby="own-title">
+      <form novalidate>
+        <h2 id="own-title">Show your own scan</h2>
+        <p>Run this, then paste what it copied. Nothing leaves this page.</p>
+        <div class="code line"><pre tabindex="0"><code>ferro-harness-detect scan --json | pbcopy</code></pre><button type="button" data-copy>Copy</button></div>
+        <label for="scan">Your scan</label>
+        <textarea id="scan" rows="7" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="scan-error"></textarea>
+        <p id="scan-error" role="status"></p>
+        <div class="acts"><button class="button" type="submit">Hang it up</button><button type="button" class="quiet" data-close>Cancel</button></div>
+      </form>
+    </dialog>
+    <footer><p>Ferro Harness Detection is made by Helms AI.</p><p><a href="https://github.com/Helms-AI/ferro-harness-detection">Source</a><a href="docs/limits/">Known limits</a><a href="https://ferro.helms.ai">More from Ferro</a></p></footer>
+  </body>
+</html>

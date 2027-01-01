@@ -8,7 +8,7 @@
 - `src/copy.ts`: a `[data-copy]` button copies the code beside it.
 
 - `public/favicon.svg`: the product's mark, from the brand area in Ferro Designer (`ferro-harness-detection-light`, `ferro-harness-detection-dark`).
-- `public/images/{empty,steel,hot}.webp`: one wall of sixteen tools in three states. Each is a sheet of 4 by 4 places, cut with the same windows, so a place can change state without moving.
+- `public/images/wall.avif`, `wall-found.avif`, `wall-ready.avif`: one wall of sixteen lockers in three lights. They line up, so replace them together. `src/site.css` cuts each door out of them, in percent of the picture.
 - `src/places.ts`: the sixteen tools, from `src/catalog.ferro` in version 0.1.0. Change it, `index.html` and the catalogue page when the list changes.
 - `src/example.json`: a real scan of a made-up computer.
 - `src/scan.ts` checks a pasted scan. `src/wall.ts` draws it, and moves the lamp.

@@ -1,3 +1,3 @@
-workspace {
-    members = ["src", "tests"]
+Workspace {
+    members: ["src", "tests"]
 }

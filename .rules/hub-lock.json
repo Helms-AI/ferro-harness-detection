@@ -3,14 +3,14 @@
   "resolvedOrder": [
     "ferro-hub"
   ],
-  "pulledAt": "2026-12-29T19:13:49.329Z",
+  "pulledAt": "2027-01-01T00:42:26.454Z",
   "hubs": {
     "ferro-hub": {
       "direct": true,
       "via": [],
       "parents": [],
       "remote": "github:Helms-AI/ferro-rulebook-hub",
-      "commit": "bc6a5382a25231756143051d0b5c04f38ac76ea3",
+      "commit": "30c410391d7bda853ca8e72207afbe68fc3bc362",
       "packs": [
         "app",
         "base"
@@ -23,6 +23,30 @@
     }
   },
   "files": {
+    "hub/ferro-hub/global/blood-parity-first.md": {
+      "hub": "ferro-hub",
+      "source": "rules/global/blood-parity-first.md",
+      "kind": "rule",
+      "sha256": "8b2326c6c27b5c5f58db1bff6305698004e03ea017654b115b90d6d53f59a5fd",
+      "locked": true,
+      "viaHubs": []
+    },
+    "hub/ferro-hub/global/centralized-workflows.md": {
+      "hub": "ferro-hub",
+      "source": "rules/global/centralized-workflows.md",
+      "kind": "rule",
+      "sha256": "11b482cebbb8423c777ac3733e7fece4efa86889c54493991fb0aa5b36b1fbb8",
+      "locked": true,
+      "viaHubs": []
+    },
+    "hub/ferro-hub/global/cli-domains-and-no-scripts.md": {
+      "hub": "ferro-hub",
+      "source": "rules/global/cli-domains-and-no-scripts.md",
+      "kind": "rule",
+      "sha256": "1005600a5f6f890dba7a447a4ab21487cd605494532e193bb01c59164c2a5912",
+      "locked": true,
+      "viaHubs": []
+    },
     "hub/ferro-hub/global/core.md": {
       "hub": "ferro-hub",
       "source": "rules/global/core.md",
@@ -47,11 +71,27 @@
       "locked": true,
       "viaHubs": []
     },
+    "hub/ferro-hub/global/northstar-project-management.md": {
+      "hub": "ferro-hub",
+      "source": "rules/global/northstar-project-management.md",
+      "kind": "rule",
+      "sha256": "e4091e910837eb8a41a812435df0a2755d1a90b05bc44643c8929de825f81ad6",
+      "locked": false,
+      "viaHubs": []
+    },
+    "hub/ferro-hub/global/package-naming-taxonomy.md": {
+      "hub": "ferro-hub",
+      "source": "rules/global/package-naming-taxonomy.md",
+      "kind": "rule",
+      "sha256": "7031080e1bbf7b3899027e15d28b576d718c51bb8ff4b23f03ef9583bc263027",
+      "locked": true,
+      "viaHubs": []
+    },
     "hub/ferro-hub/global/pure-ferro-patterns.md": {
       "hub": "ferro-hub",
       "source": "rules/global/pure-ferro-patterns.md",
       "kind": "rule",
-      "sha256": "8a5a508a3b9551bb68ff6c80425ed504c7a27727da1cf1488602fcb011a97cd0",
+      "sha256": "48f60ac29c9cffdd2f95e9a8c5e0f637f23277b4aa75d6df7bd3c18726100ef0",
       "locked": true,
       "viaHubs": []
     },
@@ -60,6 +100,14 @@
       "source": "rules/global/tdd-and-perf.md",
       "kind": "rule",
       "sha256": "5715b89830b03d33e1ab4c10cd4d891864584fa402938e85ce3d4bfa8a727dce",
+      "locked": true,
+      "viaHubs": []
+    },
+    "hub/ferro-hub/policies/centralized-workflows-only.json": {
+      "hub": "ferro-hub",
+      "source": "policies/centralized-workflows-only.json",
+      "kind": "policy",
+      "sha256": "794e23bd69f2e9619151cf5a8fbdb71d68beeaeaeb520148ef9913fa7c3b523f",
       "locked": true,
       "viaHubs": []
     },
@@ -77,6 +125,14 @@
       "kind": "rule",
       "sha256": "370cb158329ed7cdd9c81766727e1f092eaa545bf2a9a95cbcafaf8d3fb6b2b0",
       "locked": false,
+      "viaHubs": []
+    },
+    "hub/ferro-hub/stacks/atomic-ui-architecture.md": {
+      "hub": "ferro-hub",
+      "source": "rules/stacks/atomic-ui-architecture.md",
+      "kind": "rule",
+      "sha256": "abcd661eee54f9025d26724dc11cc79a62ade789ab64c6e62b3f3ad066478e9d",
+      "locked": true,
       "viaHubs": []
     },
     "hub/ferro-hub/stacks/ferro-compiler-pitfalls.md": {
@@ -115,7 +171,7 @@
       "hub": "ferro-hub",
       "source": "rules/workflows/new-ferro-repo.md",
       "kind": "rule",
-      "sha256": "df504817db541093bd1f11d89b3584f353b30d19deb3f0850b49de66902e7211",
+      "sha256": "0002186d4868c642f1d1f1e96180e660d40fbf569d32b29db469e9e3d203e890",
       "locked": false,
       "viaHubs": []
     }

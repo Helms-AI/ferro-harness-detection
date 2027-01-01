@@ -41,6 +41,6 @@ Copy your scan, then choose **Show my own scan** on the front page and paste it:
 ferro-harness-detect scan --json | pbcopy
 ```
 
-![The front page with a scan on the wall. Hot tools take prompts, steel ones are installed, and hollows are missing.](../../shots/wall.avif)
+![The front page with a scan on the wall of lockers. Red doors take prompts, blue ones are installed, and dark ones are missing.](../../shots/wall.avif)
 
 The page reads what you paste in your browser. It sends nothing.

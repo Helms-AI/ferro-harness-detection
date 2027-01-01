@@ -9,9 +9,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" as="image" href="/images/empty.webp" type="image/webp" />
-    <link rel="preload" as="image" href="/images/steel.webp" type="image/webp" />
-    <link rel="preload" as="image" href="/images/hot.webp" type="image/webp" />
+    <link rel="preload" as="image" href="/images/wall.avif" type="image/avif" />
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
@@ -30,27 +28,30 @@
           </div>
         </div>
         <div class="board">
+          <div class="scene">
+          <img class="patrol" src="/images/wall.avif" width="1664" height="936" alt="A worker with the Ferro Harness Detection logo as its head points a torch at sixteen steel lockers." fetchpriority="high" />
           <ul class="wall" aria-label="Sixteen AI coding tools">
-            <li><button type="button" class="place" data-state="ready" data-id="opencode" aria-pressed="false" style="--c:0;--r:0;--n:0"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">OpenCode</span> <span class="says">found, takes prompts</span></button></li>
-            <li><button type="button" class="place" data-state="ready" data-id="claude" aria-pressed="true" style="--c:1;--r:0;--n:1"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Claude Code</span> <span class="says">found, takes prompts</span></button></li>
-            <li><button type="button" class="place" data-state="missing" data-id="codex" aria-pressed="false" style="--c:2;--r:0;--n:2"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Codex CLI</span> <span class="says">not found</span></button></li>
-            <li><button type="button" class="place" data-state="missing" data-id="antigravity" aria-pressed="false" style="--c:3;--r:0;--n:3"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Antigravity</span> <span class="says">not found</span></button></li>
-            <li><button type="button" class="place" data-state="ready" data-id="gemini-cli" aria-pressed="false" style="--c:0;--r:1;--n:4"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Gemini CLI</span> <span class="says">found, takes prompts</span></button></li>
-            <li><button type="button" class="place" data-state="found" data-id="cursor" aria-pressed="false" style="--c:1;--r:1;--n:5"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Cursor</span> <span class="says">found</span></button></li>
-            <li><button type="button" class="place" data-state="missing" data-id="copilot" aria-pressed="false" style="--c:2;--r:1;--n:6"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">GitHub Copilot CLI</span> <span class="says">not found</span></button></li>
-            <li><button type="button" class="place" data-state="missing" data-id="windsurf" aria-pressed="false" style="--c:3;--r:1;--n:7"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Windsurf</span> <span class="says">not found</span></button></li>
-            <li><button type="button" class="place" data-state="missing" data-id="cline" aria-pressed="false" style="--c:0;--r:2;--n:8"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Cline</span> <span class="says">not found</span></button></li>
-            <li><button type="button" class="place" data-state="missing" data-id="roo-code" aria-pressed="false" style="--c:1;--r:2;--n:9"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Roo Code</span> <span class="says">not found</span></button></li>
-            <li><button type="button" class="place" data-state="found" data-id="aider" aria-pressed="false" style="--c:2;--r:2;--n:10"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Aider</span> <span class="says">found</span></button></li>
-            <li><button type="button" class="place" data-state="missing" data-id="continue" aria-pressed="false" style="--c:3;--r:2;--n:11"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Continue</span> <span class="says">not found</span></button></li>
-            <li><button type="button" class="place" data-state="missing" data-id="goose" aria-pressed="false" style="--c:0;--r:3;--n:12"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Goose</span> <span class="says">not found</span></button></li>
-            <li><button type="button" class="place" data-state="missing" data-id="kiro" aria-pressed="false" style="--c:1;--r:3;--n:13"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Kiro</span> <span class="says">not found</span></button></li>
-            <li><button type="button" class="place" data-state="missing" data-id="amp" aria-pressed="false" style="--c:2;--r:3;--n:14"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Amp</span> <span class="says">not found</span></button></li>
-            <li><button type="button" class="place" data-state="found" data-id="zed" aria-pressed="false" style="--c:3;--r:3;--n:15"><span class="tool" aria-hidden="true"><i class="empty"></i><i class="steel"></i><i class="hot"></i></span><span class="label">Zed</span> <span class="says">found</span></button></li>
+            <li><button type="button" class="place" data-state="ready" data-id="opencode" aria-pressed="false" style="--c:0;--r:0;--n:0"><i class="found"></i><i class="ready"></i><span class="label">OpenCode</span> <span class="says">found, takes prompts</span></button></li>
+            <li><button type="button" class="place" data-state="ready" data-id="claude" aria-pressed="true" style="--c:1;--r:0;--n:1"><i class="found"></i><i class="ready"></i><span class="label">Claude Code</span> <span class="says">found, takes prompts</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="codex" aria-pressed="false" style="--c:2;--r:0;--n:2"><i class="found"></i><i class="ready"></i><span class="label">Codex CLI</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="antigravity" aria-pressed="false" style="--c:3;--r:0;--n:3"><i class="found"></i><i class="ready"></i><span class="label">Antigravity</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="ready" data-id="gemini-cli" aria-pressed="false" style="--c:0;--r:1;--n:4"><i class="found"></i><i class="ready"></i><span class="label">Gemini CLI</span> <span class="says">found, takes prompts</span></button></li>
+            <li><button type="button" class="place" data-state="found" data-id="cursor" aria-pressed="false" style="--c:1;--r:1;--n:5"><i class="found"></i><i class="ready"></i><span class="label">Cursor</span> <span class="says">found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="copilot" aria-pressed="false" style="--c:2;--r:1;--n:6"><i class="found"></i><i class="ready"></i><span class="label">GitHub Copilot CLI</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="windsurf" aria-pressed="false" style="--c:3;--r:1;--n:7"><i class="found"></i><i class="ready"></i><span class="label">Windsurf</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="cline" aria-pressed="false" style="--c:0;--r:2;--n:8"><i class="found"></i><i class="ready"></i><span class="label">Cline</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="roo-code" aria-pressed="false" style="--c:1;--r:2;--n:9"><i class="found"></i><i class="ready"></i><span class="label">Roo Code</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="found" data-id="aider" aria-pressed="false" style="--c:2;--r:2;--n:10"><i class="found"></i><i class="ready"></i><span class="label">Aider</span> <span class="says">found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="continue" aria-pressed="false" style="--c:3;--r:2;--n:11"><i class="found"></i><i class="ready"></i><span class="label">Continue</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="goose" aria-pressed="false" style="--c:0;--r:3;--n:12"><i class="found"></i><i class="ready"></i><span class="label">Goose</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="kiro" aria-pressed="false" style="--c:1;--r:3;--n:13"><i class="found"></i><i class="ready"></i><span class="label">Kiro</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="missing" data-id="amp" aria-pressed="false" style="--c:2;--r:3;--n:14"><i class="found"></i><i class="ready"></i><span class="label">Amp</span> <span class="says">not found</span></button></li>
+            <li><button type="button" class="place" data-state="found" data-id="zed" aria-pressed="false" style="--c:3;--r:3;--n:15"><i class="found"></i><i class="ready"></i><span class="label">Zed</span> <span class="says">found</span></button></li>
           </ul>
+          </div>
           <div class="under">
             <div class="detail" role="status"><h2 class="picked">Claude Code</h2><p class="facts">Found. Its command is at <code>/opt/homebrew/bin/claude</code>. Your app can run <code>claude -p --output-format=json</code>.</p></div>
-            <div class="key"><p class="whose">An example Mac: 6 of 16 found.</p><ul><li><i class="chip hot"></i>Found, takes prompts</li><li><i class="chip steel"></i>Found</li><li><i class="chip empty"></i>Not found</li></ul></div>
+            <div class="key"><p class="whose">An example Mac: 6 of 16 found.</p><ul><li><i class="chip ready"></i>Found, takes prompts</li><li><i class="chip found"></i>Found</li><li><i class="chip empty"></i>Not found</li></ul></div>
           </div>
         </div>
       </section>
@@ -65,19 +66,21 @@
           </dl>
           <p class="alone"><a href="docs/how-it-decides/">How it decides</a></p>
         </div>
-        <img src="/images/close.avif" width="1664" height="936" alt="A forged steel wrench lies in its milled place in a block of blue steel. The place beside it has the same shape, and is empty." loading="lazy" />
+        <img src="/images/clues.avif" width="1664" height="936" alt="The worker kneels and shines its torch on a socket box, a steel case and a tall cabinet." loading="lazy" />
       </section>
 
       <section class="privacy" aria-labelledby="privacy-title">
+        <img src="/images/shut.avif" width="1664" height="936" alt="The worker stands at a closed locker. It covers its eyes with one glove and points the torch at the floor." loading="lazy" />
+        <div class="words">
         <h2 id="privacy-title">It checks that a folder is there. It never looks inside.</h2>
         <div class="pair">
           <p>A scan asks your computer one question, again and again: does this path exist? It opens no file, so it can’t see a key, a token or a setting.</p>
           <p>The one thing it does read is a list of earlier results, if you keep one in <code>~/.config/harness-detection</code>. <a href="docs/privacy/">What it reads, line by line</a></p>
         </div>
+        </div>
       </section>
 
       <section class="prompts" id="prompts" aria-labelledby="prompts-title">
-        <picture><source media="(max-width: 820px)" srcset="/images/band-tall.avif" width="936" height="1664" /><img src="/images/band.avif" width="1664" height="936" alt="Six forged tools hang on a dark wall. One wrench is red-hot, and lights its neighbours." loading="lazy" /></picture>
         <div class="words">
           <h2 id="prompts-title">Five tools take a prompt</h2>
           <p>For these, the scan also gives your app the command to start with.</p>
@@ -129,7 +132,9 @@
       </section>
 
       <section id="install" class="end" aria-labelledby="install-title">
-        <h2 id="install-title">Look at your own wall</h2>
+        <img src="/images/end.avif" width="1024" height="1536" alt="The worker walks between lockers and holds out its torch, handle first." loading="lazy" />
+        <div class="words">
+        <h2 id="install-title">Light up your own wall</h2>
         <p>For a Mac with Apple silicon. It installs one 51 KB program, then runs it. <a href="docs/install/#build-it-yourself">Build it yourself</a></p>
         <div class="code line"><pre tabindex="0"><code>mkdir -p ~/.local/bin &amp;&amp; curl -fsSL https://raw.githubusercontent.com/Helms-AI/ferro-marketplace/v0.141.0/plugins/ferro-harness-detection/runtime/ferro-harness-detect-macos-arm64 -o ~/.local/bin/ferro-harness-detect &amp;&amp; chmod +x ~/.local/bin/ferro-harness-detect &amp;&amp; ~/.local/bin/ferro-harness-detect</code></pre><button type="button" data-copy>Copy</button></div>
         <nav class="next" aria-label="Documentation">
@@ -138,6 +143,7 @@
           <a href="docs/run-a-tool/"><strong>Run a tool</strong>From a scan to an answer, in one script.</a>
           <a href="docs/limits/"><strong>Known limits</strong>What a “found” doesn’t prove.</a>
         </nav>
+        </div>
       </section>
     </main>
     <dialog class="own" aria-labelledby="own-title">
@@ -148,9 +154,9 @@
         <label for="scan">Your scan</label>
         <textarea id="scan" rows="7" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="scan-error"></textarea>
         <p id="scan-error" role="status"></p>
-        <div class="acts"><button class="button" type="submit">Hang it up</button><button type="button" class="quiet" data-close>Cancel</button></div>
+        <div class="acts"><button class="button" type="submit">Light them up</button><button type="button" class="quiet" data-close>Cancel</button></div>
       </form>
     </dialog>
-    <footer><p>Ferro Harness Detection is made by Helms AI.</p><p><a href="https://github.com/Helms-AI/ferro-harness-detection">Source</a><a href="docs/limits/">Known limits</a><a href="https://ferro.helms.ai">More from Ferro</a></p></footer>
+    <footer><p>Ferro Harness Detection is made by Helms AI. Other names belong to their owners.</p><p><a href="https://github.com/Helms-AI/ferro-harness-detection">Source</a><a href="docs/limits/">Known limits</a><a href="https://ferro.helms.ai">More from Ferro</a></p></footer>
   </body>
 </html>

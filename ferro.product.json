@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "profile": "plugin",
+  "name": "Ferro Harness Detection",
+  "slug": "ferro-harness-detection",
+  "plugin": "plugin",
+  "platforms": { "macos-arm64": "ready", "linux-x86_64": "ready", "linux-aarch64": "ready", "windows-x86_64": "in-progress" },
+  "programs": [
+    { "name": "ferro-harness-detect", "kind": "ferro", "source": "src", "in_plugin": true, "smoke": ["status", "--json"] }
+  ],
+  "identity_files": [{ "path": "src/build_identity.ferro", "language": "ferro", "namespace": "harness" }],
+  "version_files": [
+    "plugin/.antigravity-plugin/plugin.json",
+    "plugin/.claude-plugin/plugin.json",
+    "plugin/.codex-plugin/plugin.json",
+    "plugin/.cursor-plugin/plugin.json",
+    "plugin/plugin.json",
+    "src/package.ferro"
+  ],
+  "tests": [["ferro", "check", "."], ["ferro", "test", "."]]
+}

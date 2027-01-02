@@ -2,6 +2,19 @@
 
 All notable changes to `ferro-harness-detection` are documented in this file.
 
+## [Unreleased]
+
+## [0.2.0] - 2027-01-02
+
+### Added
+- The plugin runs on Linux (Intel and ARM) as well as macOS. Its launcher already promised this, but only the Mac program was included.
+
+### Fixed
+- A live scan names the real platform. It always said `darwin`.
+
+### Changed
+- `ferro-kit` builds and checks every platform from `ferro.product.json`.
+
 ## [0.1.0] - 2026-12-28
 
 ### Added

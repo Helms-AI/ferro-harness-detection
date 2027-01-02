@@ -1,0 +1,249 @@
+{
+ "schema_version": 1,
+ "contract_id": "@ferro/harness-discovery@1",
+ "platform": "darwin",
+ "catalog_count": 16,
+ "detected_count": 6,
+ "harnesses": [
+  {
+   "id": "opencode",
+   "display_name": "OpenCode",
+   "vendor": "SST",
+   "detected": true,
+   "confidence": "high",
+   "binary_path": "/opt/homebrew/bin/opencode",
+   "config_dir": "",
+   "acp": {
+    "mode": "acp_native",
+    "bin": "opencode",
+    "arg1": "acp",
+    "arg2": ""
+   }
+  },
+  {
+   "id": "claude",
+   "display_name": "Claude Code",
+   "vendor": "Anthropic",
+   "detected": true,
+   "confidence": "high",
+   "binary_path": "/opt/homebrew/bin/claude",
+   "config_dir": "/Users/you/.claude",
+   "acp": {
+    "mode": "cli_json",
+    "bin": "claude",
+    "arg1": "-p",
+    "arg2": "--output-format=json"
+   }
+  },
+  {
+   "id": "codex",
+   "display_name": "Codex CLI",
+   "vendor": "OpenAI",
+   "detected": false,
+   "confidence": "none",
+   "binary_path": "",
+   "config_dir": "",
+   "acp": {
+    "mode": "cli_json",
+    "bin": "codex",
+    "arg1": "exec",
+    "arg2": "--json"
+   }
+  },
+  {
+   "id": "antigravity",
+   "display_name": "Antigravity",
+   "vendor": "Google DeepMind",
+   "detected": false,
+   "confidence": "none",
+   "binary_path": "",
+   "config_dir": "",
+   "acp": {
+    "mode": "none",
+    "bin": "",
+    "arg1": "",
+    "arg2": ""
+   }
+  },
+  {
+   "id": "gemini-cli",
+   "display_name": "Gemini CLI",
+   "vendor": "Google",
+   "detected": true,
+   "confidence": "high",
+   "binary_path": "/opt/homebrew/bin/gemini",
+   "config_dir": "/Users/you/.gemini",
+   "acp": {
+    "mode": "cli_json",
+    "bin": "gemini",
+    "arg1": "-p",
+    "arg2": "--output-format=json"
+   }
+  },
+  {
+   "id": "cursor",
+   "display_name": "Cursor",
+   "vendor": "Anysphere",
+   "detected": true,
+   "confidence": "medium",
+   "binary_path": "",
+   "config_dir": "/Users/you/.cursor",
+   "acp": {
+    "mode": "none",
+    "bin": "",
+    "arg1": "",
+    "arg2": ""
+   }
+  },
+  {
+   "id": "copilot",
+   "display_name": "GitHub Copilot CLI",
+   "vendor": "GitHub",
+   "detected": false,
+   "confidence": "none",
+   "binary_path": "",
+   "config_dir": "",
+   "acp": {
+    "mode": "none",
+    "bin": "",
+    "arg1": "",
+    "arg2": ""
+   }
+  },
+  {
+   "id": "windsurf",
+   "display_name": "Windsurf",
+   "vendor": "Codeium",
+   "detected": false,
+   "confidence": "none",
+   "binary_path": "",
+   "config_dir": "",
+   "acp": {
+    "mode": "none",
+    "bin": "",
+    "arg1": "",
+    "arg2": ""
+   }
+  },
+  {
+   "id": "cline",
+   "display_name": "Cline",
+   "vendor": "Cline",
+   "detected": false,
+   "confidence": "none",
+   "binary_path": "",
+   "config_dir": "",
+   "acp": {
+    "mode": "none",
+    "bin": "",
+    "arg1": "",
+    "arg2": ""
+   }
+  },
+  {
+   "id": "roo-code",
+   "display_name": "Roo Code",
+   "vendor": "Roo",
+   "detected": false,
+   "confidence": "none",
+   "binary_path": "",
+   "config_dir": "",
+   "acp": {
+    "mode": "none",
+    "bin": "",
+    "arg1": "",
+    "arg2": ""
+   }
+  },
+  {
+   "id": "aider",
+   "display_name": "Aider",
+   "vendor": "Aider",
+   "detected": true,
+   "confidence": "high",
+   "binary_path": "/opt/homebrew/bin/aider",
+   "config_dir": "",
+   "acp": {
+    "mode": "none",
+    "bin": "",
+    "arg1": "",
+    "arg2": ""
+   }
+  },
+  {
+   "id": "continue",
+   "display_name": "Continue",
+   "vendor": "Continue",
+   "detected": false,
+   "confidence": "none",
+   "binary_path": "",
+   "config_dir": "",
+   "acp": {
+    "mode": "none",
+    "bin": "",
+    "arg1": "",
+    "arg2": ""
+   }
+  },
+  {
+   "id": "goose",
+   "display_name": "Goose",
+   "vendor": "Block",
+   "detected": false,
+   "confidence": "none",
+   "binary_path": "",
+   "config_dir": "",
+   "acp": {
+    "mode": "cli_json",
+    "bin": "goose",
+    "arg1": "run",
+    "arg2": "--text"
+   }
+  },
+  {
+   "id": "kiro",
+   "display_name": "Kiro",
+   "vendor": "AWS",
+   "detected": false,
+   "confidence": "none",
+   "binary_path": "",
+   "config_dir": "",
+   "acp": {
+    "mode": "none",
+    "bin": "",
+    "arg1": "",
+    "arg2": ""
+   }
+  },
+  {
+   "id": "amp",
+   "display_name": "Amp",
+   "vendor": "Sourcegraph",
+   "detected": false,
+   "confidence": "none",
+   "binary_path": "",
+   "config_dir": "",
+   "acp": {
+    "mode": "none",
+    "bin": "",
+    "arg1": "",
+    "arg2": ""
+   }
+  },
+  {
+   "id": "zed",
+   "display_name": "Zed",
+   "vendor": "Zed Industries",
+   "detected": true,
+   "confidence": "medium",
+   "binary_path": "",
+   "config_dir": "",
+   "acp": {
+    "mode": "none",
+    "bin": "",
+    "arg1": "",
+    "arg2": ""
+   }
+  }
+ ]
+}

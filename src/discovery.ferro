@@ -367,7 +367,7 @@ impl HarnessDiscovery for LiveSystemDiscovery {
     }
 }
 
-// ---- 3. CompositeDiscovery (GoF Chain of Responsibility: Registry -> Live Enrichment/Fallback) ----
+// ---- 3. CompositeDiscovery (the registry first, then a live scan that adds to it or replaces it) ----
 
 pub struct CompositeDiscovery {
     pub reg: RegistryFileDiscovery,

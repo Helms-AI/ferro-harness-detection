@@ -275,6 +275,13 @@ pub fn LiveSystemDiscovery.with_roots(home_dir: str, path_env: str, apps_dir: st
     LiveSystemDiscovery { home_dir: home_dir, path_env: path_env, apps_dir: apps_dir }
 }
 
+// The same names that Node uses, because the shared registry does.
+pub fn platform_from(has_mac_system: bool, has_linux_proc: bool) -> str {
+    if has_mac_system { "darwin" } else if has_linux_proc { "linux" } else { "win32" }
+}
+
+priv fn this_platform() -> str { platform_from(std.sys.Fs.is_dir("/System/Library"), std.sys.Fs.is_dir("/proc/self")) }
+
 priv fn hd_find_in_path(path_env: str, bin_name: str) -> str {
     if bin_name.len() == 0u64 || path_env.len() == 0u64 { return "" }
     let dirs: Vec<str> = path_env.split(":")
@@ -338,7 +345,7 @@ impl HarnessDiscovery for LiveSystemDiscovery {
 
         Result<DetectionSnapshot, str>.Ok(DetectionSnapshot {
             schema_version: 1u32,
-            platform: "darwin",
+            platform: this_platform(),
             catalog_count: cat.len(),
             detected_count: det_count,
             harnesses: harnesses,

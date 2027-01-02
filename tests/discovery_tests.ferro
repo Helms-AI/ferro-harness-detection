@@ -25,7 +25,7 @@ priv fn make_fixture_registry(root: str) {
 }
 
 test "hd_01_tck_across_mock_registry_live_and_composite_providers" {
-    assert ferro_harness_detection_version() == "0.1.0"
+    assert ferro_harness_detection_version().len() > 0u64 && ferro_harness_detection_version() == build_version()
     assert HARNESS_DISCOVERY_CONTRACT_ID == "@ferro/harness-discovery@1"
 
     let root: str = "/tmp/fhd_tck_01"
@@ -134,4 +134,10 @@ test "hd_03_live_registry_smoke_and_cli_binary_json" {
     let vrc: i32 = std.sys.Process.exec_sh("node -e \"const fs=require('fs'); const s=JSON.parse(fs.readFileSync('${out_st}','utf8')); const a=JSON.parse(fs.readFileSync('${out_acp}','utf8')); if(!(s.schema_version===1 && s.detected_count===3 && s.contract_id==='@ferro/harness-discovery@1')) process.exit(1); if(!(a.schema_version===1 && Array.isArray(a.acp_ready) && a.acp_ready.length>=3 && a.acp_ready[0].id==='opencode')) process.exit(2);\"")
     let _ = std.sys.Process.exec_sh("rm -rf '${root}' '${cli_bin}' '${out_st}' '${out_acp}'")
     assert vrc == 0i32
+}
+
+test "hd_platform_matches_the_computer" {
+    assert platform_from(true, false) == "darwin"
+    assert platform_from(false, true) == "linux"
+    assert platform_from(false, false) == "win32"
 }

@@ -2,7 +2,7 @@
 // Zero vtables, zero secret reads (never touches .env, API keys, tokens, or MCP env values).
 namespace harness;
 
-pub fn ferro_harness_detection_version() -> str { "0.1.0" }
+pub fn ferro_harness_detection_version() -> str { build_version() }
 pub const HARNESS_DISCOVERY_CONTRACT_ID: str = ("@ferro/harness-discovery@1")
 
 pub enum ConfidenceLevel {
